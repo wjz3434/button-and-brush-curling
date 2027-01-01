@@ -100,8 +100,12 @@ function step(dt){
  const sp=Math.hypot(s.vx,s.vy);
  if(sp>0){
   const sweep=sweeping&&s.team==='R';
-  const fric=sweep?34:55;
-  const curl=s.spin*(sweep?7:16)*(140/Math.max(sp,60));
+  // Sweeping warms the ice: friction drops and the line straightens,
+  // but the effect fades as the stone slows so late sweeping cannot
+  // rescue a badly under-thrown draw.
+  const sweepPower=sweep?Math.min(1,sp/220):0;
+  const fric=55-23*sweepPower;
+  const curl=s.spin*(16-10*sweepPower)*(140/Math.max(sp,60));
   const px=-s.vy/sp,py=s.vx/sp;
   s.vx+=px*curl*dt;s.vy+=py*curl*dt;
   const ns=Math.max(0,sp-fric*dt);s.vx*=ns/sp;s.vy*=ns/sp;
@@ -295,8 +299,10 @@ cv.addEventListener('pointerup',e=>{if(!drag||!aim)return;drag=null;
 addEventListener('keydown',e=>{keys[e.key]=true;
  if(e.key===' '){sweeping=true;e.preventDefault()}
  if(state.phase==='aim'&&state.turn==='R'){aim=aim||{dx:330,dy:-26};
-  if(e.key==='ArrowLeft')aim.dy-=8;if(e.key==='ArrowRight')aim.dy+=8;
-  if(e.key==='ArrowUp')aim.dx+=14;if(e.key==='ArrowDown')aim.dx=Math.max(60,aim.dx-14);
+  // Shift gives fine trim for draw weight; plain arrows move faster.
+  const fine=e.shiftKey?0.25:1;
+  if(e.key==='ArrowLeft')aim.dy-=8*fine;if(e.key==='ArrowRight')aim.dy+=8*fine;
+  if(e.key==='ArrowUp')aim.dx+=14*fine;if(e.key==='ArrowDown')aim.dx=Math.max(60,aim.dx-14*fine);
   if(e.key==='a'||e.key==='A')$('spin').value=Math.max(-100,+$('spin').value-10);
   if(e.key==='d'||e.key==='D')$('spin').value=Math.min(100,+$('spin').value+10);
   if(e.key==='Enter'){const v=Math.hypot(aim.dx,aim.dy)*1.55,ang=Math.atan2(aim.dy,aim.dx);
