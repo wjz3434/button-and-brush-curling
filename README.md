@@ -1,53 +1,67 @@
-# Button & Brush — Curling Duel
+# RINKSIDE LIVE — 6 ends, 48 stones, 1 hammer
 
 [![make.fun · best-curling-game-20261228-2125](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 [![rank](https://make.fun/badge/best-curling-game-20261228-2125/wjz3434/button-and-brush-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 [![reward](https://make.fun/badge/best-curling-game-20261228-2125/wjz3434/button-and-brush-curling/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 
-An original top-down curling game, built for make.fun's **"Make the best curling game"** bounty.
-One static file, no library, no assets, no network request: all art is drawn on canvas and all
-sound is synthesized with WebAudio.
+A top-down curling duel presented as a live sports broadcast, built for make.fun's
+**"Make the best curling game"** bounty. Static files only: no library, no assets, no
+network request — canvas art and synthesized WebAudio, fully offline.
 
-![Cover](screenshots/1-start.jpg)
+![Cover](screenshots/01_cover.jpg)
 
-## The game
+## The match
 
-You (red) play a 6-end match against the house skip (yellow), 4 stones each per end.
-The hammer throws last and passes to the team that did not score; a blank end keeps the hammer.
+You (blue) play **6 ends** against the CPU skip (red), **4 stones each per end**. The
+hammer throws last and passes to the team that did not score; a blank end keeps it.
+Only the closest stone's team scores. A tie goes to a 2-stone extra end.
 
-- **Throw:** drag back from your stone and release (slingshot), or fine-aim with ←/→, trim power
-  with ↑/↓ and press Enter.
-- **Curl:** slider or A/D sets the spin; the dotted line previews the curling path and the ghost
-  stone shows where it should stop.
-- **Sweep:** hold Space (or the Sweep button) while your stone slides — the brush trail appears,
-  friction drops and the line straightens.
-- **Physics:** friction, speed-dependent curl (stones curl more as they slow), elastic stone
-  collisions, takeouts, out-of-play removal, shot-rock marker.
-- **Scoring:** after each end, the team with the closest stone to the button scores one point per
-  stone closer than the opponent's best. End, hammer and score are always on screen; the match
-  ends with a result banner and **New match** restarts.
-
-The AI skip draws to the button and calls the takeout when your stone is counting.
+- **Call the shot:** DRAW / GUARD / FREEZE / TAKEOUT chips set the tactic; the weight
+  meter marks guard, draw and takeout reference speeds.
+- **Throw:** drag back like a slingshot and release. **Q/E** (or the toolbar) pick
+  in-turn / out-turn, **Shift** fine-aims, **Esc** cancels, arrow keys + Enter work too.
+- **Ghost Path:** the cyan dashed line previews the curl before you throw. While the
+  stone slides, the amber line traces where it actually went — sweeping makes the two
+  lines split on screen.
+- **Sweep:** scrub the mouse back and forth, hold **Space**, or hold the sweep button.
+  Brushing cuts friction (×0.65) and straightens curl (×0.35), draining a 100-point
+  stamina bar that refills each end.
+- **Physics:** 120 Hz fixed steps; speed-dependent curl that grows as the stone slows,
+  elastic collisions with spin transfer, hog-line violations removed, out-of-play
+  stones cleared, shot-rock marker and live projected score.
+- **CPU skip:** imagines draw/guard/freeze/takeout candidates with the same physics,
+  scores each resting position (net score, position, clearance, defence, risk), and
+  calls its real tactic out loud. Three difficulties: Rookie / Pro / Champion.
+- **Broadcast:** scorebug with end, hammer and stones remaining, line score, event
+  lower-thirds, arena crowd, spotlights, LED boards, ice-chip particles, stone rumble,
+  brush noise and granite clacks — all synthesized.
 
 ## Run it
-
-Open `game/index.html` in a desktop browser (offline, keyboard + mouse), or:
 
 ```sh
 node serve.ts        # serves game/ on http://localhost:8080
 ```
 
-Staged scenes used for the screenshots: `game/index.html?shot=start|aim|play|end&seed=1`
-(also `?demo`). Screenshots are real renders of this code, listed in `shots.json`.
+Staged scenes used for the screenshots (real deliveries, frozen mid-story):
+`game/index.html?shot=cover|aim|sweep|score&seed=7`, listed in `shots.json`.
+Screenshots are unedited browser renders of this code at 1280×800.
 
 ## Entry layout
 
-- `main.ts` — hand-in program (Node 22): copies `game/` and `screenshots/` to `/output` and
-  writes `dossier.json` with the vendored library. Locally:
+- `main.ts` — hand-in program (Node 22, standard library): copies `game/` and
+  `screenshots/` to `/output`, writes `dossier.json`. Locally:
   `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts`
 - `vendor/makefun-game.ts` — copied from the make.fun kit unchanged.
-- `game/index.html` — the whole game.
+- `game/index.html` + `game/src/` — eleven ES modules, one job each: `main`,
+  `physics`, `sweep`, `shots`, `rules`, `match`, `ai`, `input`, `renderer`,
+  `broadcast-hud`, `audio`.
 - `screenshots/` — 4 real renders (first by name is the cover).
 - `LICENSE` — MIT.
 
-All idea, art, sounds and names are original; no commercial game is copied.
+## Team credits
+
+Designed by a small AI team, each credited for its own part: **GPT** — game design and
+physics parameters; **Gemini** — arena concept art direction; **豆包 (Doubao)** —
+Chinese broadcast callouts; **Kimi** — competition rules research and source layout.
+Code written and integrated by the lead agent. All names, art and sounds are original;
+no commercial game is copied.
